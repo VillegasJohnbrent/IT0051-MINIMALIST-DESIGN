@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IntuiTech Gaming App - Survey Simulation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* --- THEME VARIABLES --- */
+        :root {
+            /* Dark Mode (Default) */
+            --bg-primary: #201a35;
+            --bg-secondary: #2c2541;
+            --card-bg: #2c2541;
+            
+            /* Text Colors - Dark Mode */
+            --text-primary: #ffffff;
+            --text-secondary: #e0e0e0;
+            --text-muted: #9ca3af;
+            --text-yellow: #fbbf24;
+            
+            /* Accents */
+            --accent-purple: #7952b3;
+            --input-bg: #7d7693;
+            --input-text: #ffffff;
+            --nav-bg: #4f3a73;
+            --border-color: #4f3a73;
+            --neon-green: #3ad298;
+        }
+
+        /* Light Mode Overrides */
+        body.light-mode {
+            --bg-primary: #f3f4f6;
+            --bg-secondary: #ffffff;
+            --card-bg: #ffffff;
+            
+            /* Text Colors - Light Mode */
+            --text-primary: #111827; /* Black/Dark Gray */
+            --text-secondary: #374151; /* Dark Gray */
+            --text-muted: #4b5563; /* Medium Gray */
+            --text-yellow: #d97706; /* Darker yellow for contrast */
+            
+            --accent-purple: #8b5cf6;
+            --input-bg: #e5e7eb;
+            --input-text: #1f2937;
+            --nav-bg: #e5e7eb;
+            --border-color: #d1d5db;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #111; /* Outer background for desktop view */
+            color: var(--text-primary);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        /* Phone Container */
+        .app-container {
+            width: 100%;
+            max-width: 450px;
+            background-color: var(--bg-primary);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Ensure text colors update */
+        h1, h2, h3, h4, p, span, label, div, i {
+            transition: color 0.3s ease;
+        }
+
+        /* Utility Classes */
+        .screen { display: none; flex-direction: column; flex-grow: 1; height: 100%; overflow-y: auto; }
+        .screen.active { display: flex; }
+        .theme-text-primary { color: var(--text-primary); }
+        .theme-text-secondary { color: var(--text-secondary); }
+        .theme-text-muted { color: var(--text-muted); }
+        .theme-text-yellow { color: var(--text-yellow); }
+
+        /* Custom Input Styling */
+        .custom-input {
+            background-color: var(--input-bg);
+            color: var(--input-text);
+            border: none;
+            padding: 12px 16px;
+            border-radius: 12px;
+            width: 100%;
+            font-weight: 600;
+            outline: none;
+            transition: ring 0.2s;
+        }
+        .custom-input:focus {
+            ring: 2px solid var(--accent-purple);
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background: linear-gradient(180deg, #fbbf24, #d97706);
+            color: white;
+            font-weight: 800;
+            text-transform: uppercase;
+            border-radius: 9999px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            transition: transform 0.1s;
+        }
+        .btn-primary:active { transform: scale(0.98); }
+
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid #fbbf24;
+            color: #fbbf24;
+            font-weight: 800;
+            text-transform: uppercase;
+            border-radius: 9999px;
+        }
+        
+        /* New Glowing Casino Button Style */
+        .btn-casino-glow {
+            background: linear-gradient(180deg, #fbbf24, #d97706); /* Same as primary for base color */
+            color: white;
+            font-weight: 800;
+            text-transform: uppercase;
+            border-radius: 9999px;
+            box-shadow: 
+                0 0 15px rgba(251, 191, 36, 0.7), /* Yellow glow */
+                0 0 30px rgba(251, 191, 36, 0.5), /* Wider yellow glow */
+                0 4px 6px rgba(0,0,0,0.3); /* Base shadow */
+            transition: all 0.2s ease-in-out;
+            animation: pulsate-glow 2s infinite alternate; /* Pulsating effect */
+        }
+        .btn-casino-glow:active { transform: scale(0.98); }
+
+        @keyframes pulsate-glow {
+            0% {
+                box-shadow: 
+                    0 0 10px rgba(251, 191, 36, 0.5),
+                    0 0 20px rgba(251, 191, 36, 0.3),
+                    0 4px 6px rgba(0,0,0,0.3);
+            }
+            100% {
+                box-shadow: 
+                    0 0 20px rgba(251, 191, 36, 0.8),
+                    0 0 40px rgba(251, 191, 36, 0.6),
+                    0 4px 8px rgba(0,0,0,0.4);
+            }
+        }
+
+
+        /* Auth Buttons (Email, Google, FB) */
+        .btn-auth {
+            width: 100%;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 14px;
+            border-radius: 9999px; /* Pill shape */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            transition: transform 0.1s, opacity 0.2s;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-auth:active { transform: scale(0.98); }
+        .btn-auth i { margin-right: 10px; font-size: 1.1rem; }
+
+        .btn-email { background-color: #00c853; } /* Green */
+        .btn-google { background-color: #ea4335; } /* Red */
+        .btn-fb { background-color: #3b5998; } /* Blue */
+
+        /* Settings Link Item */
+        .settings-link {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .settings-link:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        .light-mode .settings-link:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+        .settings-link-icon {
+            width: 2rem;
+            text-align: center;
+            font-size: 1.2rem;
+            color: var(--accent-purple);
+        }
+
+        /* Toggle Switch */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #68D391;
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #68D391;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app" class="app-container">
+        
+        <!-- HEADER (Dynamic) -->
+        <header id="main-header" class="flex justify-between items-center p-4 sticky top-0 z-20" style="background-color: var(--bg-primary);">
+            <!-- Logo / Title / Back Btn -->
+            <div id="header-left">
+                <h1 class="text-xl font-bold tracking-wider theme-text-primary" id="header-title">INTUITECH</h1>
+            </div>
+            <!-- Right Icons (Will be populated by JS) -->
+            <div id="header-right" class="flex space-x-4 theme-text-primary"></div>
+        </header>
+
+        <!-- SCREEN 1: SPLASH -->
+        <div id="splash-screen" class="screen active bg-cover bg-center" style="background-color: var(--bg-primary);">
+            <div class="flex flex-col h-full relative p-6">
+                <!-- Top Image Area -->
+                <div class="flex-grow flex flex-col items-center justify-center">
+                    <h2 class="text-3xl font-extrabold text-white leading-tight drop-shadow-lg mb-8">Casino Visuals</h2>
+                    <h2 class="text-2xl font-extrabold text-white leading-tight drop-shadow-lg mb-12 text-center">99% of Gamblers Quit<br>Before hitting it Big</h2>
+                </div>
+
+                <!-- Bottom Action Area -->
+                <div class="flex-shrink-0 flex flex-col items-center justify-center pb-8">
+                    <div class="mb-6 border-2 border-white px-4 py-1 rounded-lg transform -rotate-2">
+                        <p class="font-cursive text-white text-lg">Don't be One of them!</p>
+                    </div>
+
+                    <!-- "PLAY NOW" button - glowing casino format -->
+                    <button onclick="navigateTo('login-screen')" class="btn-casino-glow w-full py-4 text-xl mb-4 tracking-widest shadow-lg">
+                        PLAY NOW
+                    </button>
+
+                    <!-- Jackpot Ticker -->
+                    <div class="mt-8 border-2 border-dashed border-yellow-500 p-3 rounded-xl bg-opacity-50 bg-black w-full text-center">
+                        <span class="text-yellow-400 font-bold text-2xl">₱67,687,321,677</span>
+                        <p class="text-xs text-gray-400 uppercase tracking-widest mt-1">Latest Jackpot Won</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN: LOGIN -->
+        <div id="login-screen" class="screen p-6 justify-center" style="background-color: var(--bg-primary);">
+            <div class="text-center mb-10">
+                <h1 class="text-4xl theme-text-yellow font-bold mb-1 uppercase tracking-widest">INTUITECH</h1>
+                <p class="theme-text-yellow text-sm tracking-[0.2em] font-bold">$WIN EM ALL$</p>
+            </div>
+
+            <h2 class="text-xl font-bold mb-8 text-center theme-text-secondary uppercase tracking-wide">SIGN IN ACCOUNT</h2>
+
+            <!-- Auth Buttons (Simulation Trigger) -->
+            <div class="w-full max-w-sm mx-auto">
+                <button onclick="handleAuthSimulation('Email')" class="btn-auth btn-email">
+                    <i class="fas fa-envelope"></i> SIGN IN WITH EMAIL
+                </button>
+                
+                <button onclick="handleAuthSimulation('Google')" class="btn-auth btn-google">
+                    <i class="fab fa-google"></i> SIGN IN WITH GOOGLE
+                </button>
+                
+                <button onclick="handleAuthSimulation('Facebook')" class="btn-auth btn-fb">
+                    <i class="fab fa-facebook-f"></i> SIGN IN WITH FACEBOOK
+                </button>
+            </div>
+
+            <div class="mt-8 text-center space-y-4">
+                <p class="text-sm font-bold theme-text-yellow cursor-pointer hover:underline" onclick="navigateTo('register-screen')">Don't have an account yet? Register now!</p>
+                <p class="text-xs theme-text-secondary cursor-pointer underline">Privacy Policy</p>
+                <p class="text-xs theme-text-secondary cursor-pointer" style="color: #6b7280;">Forgot password?</p>
+            </div>
+        </div>
+
+        <!-- SCREEN: REGISTER -->
+        <div id="register-screen" class="screen p-6 justify-center" style="background-color: var(--bg-primary);">
+            <div class="text-center mb-10">
+                <h1 class="text-4xl theme-text-yellow font-bold mb-1 uppercase tracking-widest">INTUITECH</h1>
+                <p class="theme-text-yellow text-sm tracking-[0.2em] font-bold">$WIN EM ALL$</p>
+            </div>
+
+            <h2 class="text-xl font-bold mb-8 text-center theme-text-secondary uppercase tracking-wide">REGISTER NEW ACCOUNT</h2>
+
+            <!-- Auth Buttons (Simulation Trigger) -->
+            <div class="w-full max-w-sm mx-auto">
+                <button onclick="handleAuthSimulation('Email')" class="btn-auth btn-email">
+                    <i class="fas fa-envelope"></i> REGISTER WITH EMAIL
+                </button>
+                
+                <button onclick="handleAuthSimulation('Google')" class="btn-auth btn-google">
+                    <i class="fab fa-google"></i> REGISTER WITH GOOGLE
+                </button>
+                
+                <button onclick="handleAuthSimulation('Facebook')" class="btn-auth btn-fb">
+                    <i class="fab fa-facebook-f"></i> REGISTER WITH FACEBOOK
+                </button>
+            </div>
+
+            <div class="mt-8 text-center space-y-4">
+                <p class="text-sm font-bold theme-text-yellow cursor-pointer hover:underline" onclick="navigateTo('login-screen')">Already have an account? Sign in!</p>
+                <p class="text-xs theme-text-secondary cursor-pointer underline">Privacy Policy</p>
+            </div>
+        </div>
+
+        <!-- SCREEN: HOME -->
+        <div id="home-screen" class="screen relative">
+            <!-- Top Banner -->
+            <div class="p-4">
+                <div class="rounded-xl overflow-hidden shadow-lg relative">
+                    <img src="https://placehold.co/400x150/5c3a7d/ffffff?text=SSR+Guaranteed+Scout" class="w-full object-cover">
+                    <div class="absolute top-0 right-0 p-2 text-white font-bold text-xs bg-red-500">AD</div>
+                </div>
+                <p class="text-xs text-purple-400 mt-1 cursor-pointer">Why am I seeing this ad?</p>
+            </div>
+
+            <!-- Top Games -->
+            <div class="px-4 mb-6">
+                <div class="flex justify-between items-end mb-2">
+                    <h3 class="text-xl font-bold text-purple-300">Top Games</h3>
+                    <span class="text-xs text-purple-400 cursor-pointer">See All ></span>
+                </div>
+                <div class="flex space-x-4 overflow-x-auto pb-4 scrollbar-hide">
+                    <div class="flex-shrink-0 w-32 bg-gray-800 rounded-lg overflow-hidden shadow-md">
+                        <img src="https://placehold.co/128x128/333/fff?text=Horse" class="w-full h-32 object-cover">
+                        <div class="p-2 text-center">
+                            <p class="font-bold text-xs text-white">HORSE RACING</p>
+                            <p class="text-xs text-purple-400">x6.4</p>
+                        </div>
+                    </div>
+                    <div class="flex-shrink-0 w-32 bg-gray-800 rounded-lg overflow-hidden shadow-md">
+                        <img src="https://placehold.co/128x128/444/fff?text=Slots" class="w-full h-32 object-cover">
+                        <div class="p-2 text-center">
+                            <p class="font-bold text-xs text-white">SLOTS</p>
+                            <p class="text-xs text-purple-400">x2.1</p>
+                        </div>
+                    </div>
+                     <div class="flex-shrink-0 w-32 bg-gray-800 rounded-lg overflow-hidden shadow-md">
+                        <img src="https://placehold.co/128x128/555/fff?text=Roulette" class="w-full h-32 object-cover">
+                        <div class="p-2 text-center">
+                            <p class="font-bold text-xs text-white">ROULETTE</p>
+                            <p class="text-xs text-purple-400">x5.0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Jackpots -->
+            <div class="px-4 mb-6">
+                <div class="flex justify-between items-end mb-2">
+                    <h3 class="text-xl font-bold text-purple-300">Jackpots</h3>
+                    <span class="text-xs text-purple-400 cursor-pointer">See All ></span>
+                </div>
+                <div class="bg-gray-800 rounded-xl p-4 border border-yellow-600 relative overflow-hidden">
+                    <div class="relative z-10">
+                        <h4 class="font-bold text-yellow-500">Australium Pan</h4>
+                        <div class="flex items-center mt-2">
+                            <img src="https://placehold.co/80x80/222/fff?text=Item" class="w-20 h-20 rounded object-cover mr-4">
+                            <div>
+                                <p class="text-2xl font-bold text-yellow-400">₱67,670</p>
+                                <div class="w-32 h-2 bg-gray-700 rounded-full mt-2 overflow-hidden">
+                                    <div class="h-full bg-yellow-500 w-3/4"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Play Now Overlay Button (Simulated) -->
+            <div class="px-4 mb-8">
+                <div class="bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full p-4 text-center shadow-lg cursor-pointer hover:scale-105 transition">
+                    <h2 class="text-2xl font-black text-white italic uppercase">Play Now</h2>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN: SETTINGS (Updated Layout) -->
+        <div id="settings-screen" class="screen p-4" style="background-color: var(--bg-primary);">
+            <!-- Profile Header -->
+            <div class="rounded-2xl p-4 flex items-center mb-6 shadow-lg" style="background-color: var(--card-bg);">
+                <img src="https://placehold.co/60x60/999/333?text=Avatar" class="rounded-full border-2 border-white mr-4">
+                <div>
+                    <p class="font-bold text-lg theme-text-primary" id="display-name">David The Gambler</p>
+                    <p class="text-xs theme-text-secondary">Deadbeatfather@gmail.com</p>
+                </div>
+            </div>
+
+            <!-- Settings List -->
+            <div class="rounded-2xl overflow-hidden" style="background-color: var(--card-bg);">
+                
+                <!-- Balance -->
+                <div class="settings-link">
+                    <div class="flex items-center">
+                        <i class="fas fa-coins settings-link-icon"></i>
+                        <span class="font-bold theme-text-primary ml-3">Balance</span>
+                    </div>
+                    <span class="font-bold theme-text-yellow">₱ 1,250.00</span>
+                </div>
+
+                <!-- Edit Profile Link -->
+                <div onclick="navigateTo('edit-profile-screen')" class="settings-link">
+                    <div class="flex items-center">
+                        <i class="fas fa-user settings-link-icon"></i>
+                        <span class="font-bold theme-text-primary ml-3">Edit Profile</span>
+                    </div>
+                    <i class="fas fa-chevron-right theme-text-muted"></i>
+                </div>
+
+                <!-- Change Password Link -->
+                <div onclick="navigateTo('change-password-screen')" class="settings-link">
+                    <div class="flex items-center">
+                        <i class="fas fa-lock settings-link-icon"></i>
+                        <span class="font-bold theme-text-primary ml-3">Change Password</span>
+                    </div>
+                    <i class="fas fa-chevron-right theme-text-muted"></i>
+                </div>
+
+                <!-- Dark Mode Toggle -->
+                <div class="settings-link">
+                    <div class="flex items-center">
+                        <i class="fas fa-moon settings-link-icon"></i>
+                        <span class="font-bold theme-text-primary ml-3">Dark Mode</span>
+                    </div>
+                    <!-- Toggle Switch -->
+                    <div class="relative inline-block w-10 mr-2 align-middle select-none transition duration-200 ease-in">
+                        <input type="checkbox" name="toggle" id="dark-mode-toggle" class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 appearance-none cursor-pointer" checked onclick="toggleDarkMode()"/>
+                        <label for="dark-mode-toggle" class="toggle-label block overflow-hidden h-5 rounded-full bg-gray-300 cursor-pointer"></label>
+                    </div>
+                </div>
+
+                <!-- FAQ -->
+                <div class="settings-link">
+                    <div class="flex items-center">
+                        <i class="fas fa-question-circle settings-link-icon"></i>
+                        <span class="font-bold theme-text-primary ml-3">FAQ</span>
+                    </div>
+                    <i class="fas fa-chevron-right theme-text-muted"></i>
+                </div>
+
+                <!-- Need Help? -->
+                <div class="settings-link">
+                    <div class="flex items-center">
+                        <i class="fas fa-headset settings-link-icon"></i>
+                        <span class="font-bold theme-text-primary ml-3">Need Help?</span>
+                    </div>
+                    <i class="fas fa-chevron-right theme-text-muted"></i>
+                </div>
+
+                <!-- About Us -->
+                <div class="settings-link">
+                    <div class="flex items-center">
+                        <i class="fas fa-info-circle settings-link-icon"></i>
+                        <span class="font-bold theme-text-primary ml-3">About Us</span>
+                    </div>
+                    <i class="fas fa-chevron-right theme-text-muted"></i>
+                </div>
+                
+                <!-- Log Out -->
+                <div onclick="handleLogout()" class="settings-link" style="border-bottom: none;">
+                    <div class="flex items-center">
+                        <i class="fas fa-sign-out-alt settings-link-icon text-red-500"></i>
+                        <span class="font-bold text-red-500 ml-3">Log Out</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- SCREEN: EDIT PROFILE (Detailed) -->
+        <div id="edit-profile-screen" class="screen p-6" style="background-color: var(--bg-primary);">
+            <div class="flex justify-center mb-6">
+                <img src="https://placehold.co/100x100/999/333?text=Avatar" class="rounded-full border-4 border-white shadow-lg">
+            </div>
+
+            <div class="space-y-5">
+                <!-- Consolidated Name Field -->
+                <div>
+                    <label class="font-bold text-sm ml-1 theme-text-primary">Name</label>
+                    <input type="text" value="David The Gambler" id="edit-nickname" class="custom-input mt-1 border-2 border-purple-500">
+                </div>
+
+                <div class="relative">
+                    <label class="font-bold text-sm ml-1 theme-text-primary">Email</label>
+                    <div class="relative mt-1">
+                        <input type="email" value="deadbeatfather@gmail.com" class="custom-input pr-20">
+                        <button class="absolute right-2 top-1/2 transform -translate-y-1/2 bg-blue-600 text-white text-xs px-3 py-1 rounded-full">Verify</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="font-bold text-sm ml-1 theme-text-primary">Phone No.</label>
+                    <input type="text" value="09694206767" class="custom-input mt-1">
+                </div>
+
+                <div>
+                    <label class="font-bold text-sm ml-1 theme-text-primary">Date of birth</label>
+                    <input type="text" value="August/21/1000" class="custom-input mt-1">
+                </div>
+
+                <button onclick="saveProfile()" class="w-full btn-primary py-3 rounded-xl mt-4">SAVE CHANGES</button>
+            </div>
+        </div>
+
+        <!-- SCREEN: CHANGE PASSWORD -->
+        <div id="change-password-screen" class="screen p-6" style="background-color: var(--bg-primary);">
+            <div class="text-center mb-6">
+                <h2 class="text-xl font-bold theme-text-primary">CHANGE PASSWORD</h2>
+                <p class="text-xs theme-text-secondary">Ensure your account stays secure</p>
+            </div>
+
+            <div class="space-y-5">
+                <div>
+                    <label class="font-bold text-sm ml-1 theme-text-primary">Current Password</label>
+                    <input type="password" placeholder="Enter current password" class="custom-input mt-1">
+                </div>
+                <div>
+                    <label class="font-bold text-sm ml-1 theme-text-primary">New Password</label>
+                    <input type="password" placeholder="Enter new password" class="custom-input mt-1">
+                </div>
+                <div>
+                    <label class="font-bold text-sm ml-1 theme-text-primary">Confirm New Password</label>
+                    <input type="password" placeholder="Re-enter new password" class="custom-input mt-1">
+                </div>
+
+                <button onclick="savePassword()" class="w-full btn-primary py-3 rounded-xl mt-8">UPDATE PASSWORD</button>
+            </div>
+        </div>
+
+        <!-- ALERT TOAST -->
+        <div id="toast" class="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-black bg-opacity-80 text-white px-6 py-4 rounded-lg hidden z-50 text-center shadow-xl border border-yellow-500">
+            <p id="toast-msg" class="font-bold"></p>
+        </div>
+
+    </div>
+
+    <script>
+        // State
+        let currentScreenId = 'splash-screen';
+
+        // DOM Elements
+        const app = document.getElementById('app');
+        const header = document.getElementById('main-header');
+        const headerTitle = document.getElementById('header-title');
+        const headerLeft = document.getElementById('header-left');
+        const headerRight = document.getElementById('header-right');
+        const toast = document.getElementById('toast');
+        const toastMsg = document.getElementById('toast-msg');
+
+        // Navigation Logic
+        function navigateTo(screenId) {
+            // Hide current
+            document.getElementById(currentScreenId).classList.remove('active');
+            // Show new
+            document.getElementById(screenId).classList.add('active');
+            
+            // Save history
+            currentScreenId = screenId;
+            
+            // UI Updates based on screen
+            updateUIForScreen(screenId);
+        }
+
+        function updateUIForScreen(screenId) {
+            // Header Handling
+            if (screenId === 'splash-screen' || screenId === 'login-screen' || screenId === 'register-screen') {
+                header.classList.add('hidden');
+            } else {
+                header.classList.remove('hidden');
+                // Header Content
+                if (screenId === 'home-screen') {
+                    // Home Screen Header: Title + Profile Icon (as yellow circle link to settings)
+                    headerLeft.innerHTML = `<h1 class="text-xl font-bold tracking-wider theme-text-primary">INTUITECH</h1>`;
+                    headerRight.innerHTML = `
+                        <div onclick="navigateTo('settings-screen')" class="w-8 h-8 bg-yellow-400 rounded-full cursor-pointer border-2 border-white shadow-sm flex items-center justify-center">
+                            <i class="fas fa-user text-black text-xs"></i>
+                        </div>
+                    `;
+                } else {
+                    // Other Screens: Back Button + Title
+                    let title = '';
+                    let backFn = "navigateTo('home-screen')";
+                    
+                    if (screenId === 'settings-screen') title = 'SETTINGS';
+                    else if (screenId === 'edit-profile-screen') { title = 'EDIT PROFILE'; backFn = "navigateTo('settings-screen')"; }
+                    else if (screenId === 'change-password-screen') { title = 'CHANGE PASSWORD'; backFn = "navigateTo('settings-screen')"; }
+
+                    setHeaderWithBack(title, backFn);
+                    headerRight.innerHTML = ''; // Clear right side icons
+                }
+            }
+        }
+
+        function setHeaderWithBack(title, backFn) {
+            headerLeft.innerHTML = `
+                <div class="flex items-center cursor-pointer" onclick="${backFn}">
+                    <i class="fas fa-arrow-left text-xl mr-3 theme-text-primary"></i>
+                    <h1 class="text-xl font-bold tracking-wider theme-text-primary">${title}</h1>
+                </div>
+            `;
+        }
+
+        // Auth Simulation Trigger
+        function handleAuthSimulation(method) {
+            // Immediate simulation - no checks needed as per user request
+            showToast(`${method} Login Successful!`, 1000);
+            setTimeout(() => navigateTo('home-screen'), 800);
+        }
+
+        function handleLogout() {
+            showToast("Logging out...", 1000);
+            setTimeout(() => {
+                // Clear inputs
+                document.querySelectorAll('input').forEach(i => i.value = '');
+                navigateTo('splash-screen');
+            }, 1000);
+        }
+
+        // Profile Logic
+        function saveProfile() {
+            const nick = document.getElementById('edit-nickname').value;
+            if(nick) {
+                document.getElementById('display-name').innerText = nick;
+            }
+            showToast("Profile Saved Successfully!");
+            setTimeout(() => navigateTo('settings-screen'), 1000);
+        }
+
+        function savePassword() {
+            showToast("Password Updated Successfully!");
+            setTimeout(() => navigateTo('settings-screen'), 1000);
+        }
+
+        // Dark Mode Logic
+        function toggleDarkMode() {
+            document.body.classList.toggle('light-mode');
+            const isDark = !document.body.classList.contains('light-mode');
+            // const checkbox = document.getElementById('dark-mode-toggle'); // Not strictly needed for logic if simulated, but good to keep if referenced
+            
+            showToast(isDark ? "Dark Mode Enabled" : "Light Mode Enabled");
+        }
+
+        // Utilities
+        function showToast(msg, duration = 2000) {
+            toastMsg.innerText = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, duration);
+        }
+
+        // Initialize
+        updateUIForScreen('splash-screen');
+
+    </script>
+</body>
+</html>
